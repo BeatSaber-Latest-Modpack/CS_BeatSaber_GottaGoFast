@@ -26,7 +26,7 @@ namespace GottaGoFast.HarmonyPatches {
 		}
 
 		static IEnumerable<MethodBase> TargetMethods() {
-			yield return typeof(MenuTransitionsHelper).GetMethods().Where(x => x.Name == nameof(MenuTransitionsHelper.StartStandardLevel)).ElementAt(1);
+			yield return typeof(MenuTransitionsHelper).GetMethods().Where(x => x.Name == nameof(MenuTransitionsHelper.StartStandardLevel)).OrderByDescending(x => x.GetParameters().Length).First();
 			yield return AccessTools.Method(typeof(MenuTransitionsHelper), nameof(MenuTransitionsHelper.StartMissionLevel));
 		}
 
