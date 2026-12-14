@@ -5,7 +5,7 @@
 	<PropertyGroup>
 		<BuildTargetsVersion>2.0</BuildTargetsVersion>
 		<!--Set this to true if you edit this file to prevent automatic updates-->
-		<BuildTargetsModified>false</BuildTargetsModified>
+		<BuildTargetsModified>true</BuildTargetsModified>
 		<!--Output assembly path without extension-->
 		<OutputAssemblyName>$(OutputPath)$(AssemblyName)</OutputAssemblyName>
 		<!--Path to folder to be zipped. Needs to be relative to the project directory to work without changes to the 'BuildForCI' target.-->
@@ -19,12 +19,13 @@
 	</Target>
 	<!--Runs a build task to get info about the project used by later targets.-->
 	<Target Name="GetProjectInfo" AfterTargets="CheckBSMTInstalled" DependsOnTargets="CheckBSMTInstalled" Condition="'$(BSMTTaskAssembly)' != ''">
-		<GetManifestInfo FailOnError="$(ErrorOnMismatchedVersions)">
+		<!-- Modpack: the manifest version has +modpack.N build metadata, which GetManifestInfo cannot parse; the assembly version uses the numeric part. -->
+		<GetManifestInfo FailOnError="false">
 			<Output TaskParameter="PluginVersion" PropertyName="PluginVersion" />
 			<Output TaskParameter="GameVersion" PropertyName="GameVersion" />
 		</GetManifestInfo>
 		<PropertyGroup>
-			<AssemblyVersion>$(PluginVersion)</AssemblyVersion>
+			<AssemblyVersion Condition="'$(PluginVersion)' != ''">$(PluginVersion.Split('+')[0])</AssemblyVersion>
 		</PropertyGroup>
 		<!--<GetAssemblyInfo FailOnError="$(ErrorOnMismatchedVersions)" Condition="'$(AssemblyVersion)' == ''">
       <Output TaskParameter="AssemblyVersion" PropertyName="AssemblyVersion" />
@@ -36,7 +37,7 @@
 			<Output TaskParameter="Modified" PropertyName="GitModified" />
 		</GetCommitInfo>
 		<PropertyGroup>
-			<AssemblyVersion>$(PluginVersion)</AssemblyVersion>
+			<AssemblyVersion Condition="'$(PluginVersion)' != ''">$(PluginVersion.Split('+')[0])</AssemblyVersion>
 			<Version>$(PluginVersion)</Version>
 			<!--Build name for artifact/zip file-->
 			<ArtifactName>$(AssemblyName)</ArtifactName>
